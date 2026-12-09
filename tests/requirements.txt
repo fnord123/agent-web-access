@@ -1,0 +1,3 @@
+# Test-only tooling for the default battery. It is installed in CI AFTER the project itself,
+# so the suite can run under coverage without adding a runtime dependency.
+coverage>=7.0

@@ -1,0 +1,39 @@
+name: qa
+
+"on":
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: qa-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  qa-approval:
+    name: QA approval (latest Eric review)
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      ERIC: putzolu-eric-bot[bot]
+    steps:
+      - name: Check out the gate logic
+        uses: actions/checkout@v4
+
+      - name: Read the PR author and review states
+        run: |
+          set -euo pipefail
+          author="$(gh api "repos/$REPO/pulls/$PR" --jq .user.login)"
+          gh api --paginate "repos/$REPO/pulls/$PR/reviews?per_page=100" \
+            --jq '.[] | {login: .user.login, state: .state, submitted_at: (.submitted_at // ""), id: (.id // 0)}' \
+            > "$RUNNER_TEMP/reviews.jsonl"
+          python3 tests/qa_gate.py "$author" "$ERIC" "$RUNNER_TEMP/reviews.jsonl"
