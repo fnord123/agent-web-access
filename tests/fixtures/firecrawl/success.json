@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "data": {
+    "markdown": "# io_uring and the kernel attack surface\n\nio_uring moved a large part of the system-call interface into a shared submission and\ncompletion ring, and that design has consequences for how the kernel validates work.\n\n## Why the shape matters\n\nA submission queue entry is prepared by userspace and consumed by the kernel without a\ntrap per operation, so the kernel must copy and validate every field it trusts. Personal\ninformation is not involved; the risk is memory safety.\n\n## What changed in 6.1\n\nThe 6.1 series added a per-ring workqueue flag and tightened the restrictions on\npersonality registration. The patch series is small, but the invariant it protects is not:\na ring must never resolve an object from another ring's identity table.\n\n## Reading the source\n\nStart at io_uring/io_uring.c, then follow io_submit_sqe into the opcode tables. The\ninteresting failures are the ones where a missing check compiles cleanly and only shows up\nunder a fuzzer with an unusual flag combination.\n",
+    "metadata": {
+      "title": "io_uring and the kernel attack surface",
+      "sourceURL": "https://example.com/io-uring",
+      "statusCode": 200,
+      "contentType": "text/html; charset=utf-8",
+      "scrapeId": "0192f0c4-3a5e-7c11-9a8d-6b2f0d4e5c77",
+      "cacheState": "miss"
+    }
+  }
+}

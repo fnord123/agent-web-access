@@ -1,0 +1,4 @@
+Fara round 1: opened https://example.com/product
+Fara round 2: dismissed the consent banner
+Fara round 3: read the page
+Final Answer: The price is $42.00.

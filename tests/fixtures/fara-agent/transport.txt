@@ -1,0 +1,1 @@
+fara-cli: command not found (FARA_HOME is not configured)

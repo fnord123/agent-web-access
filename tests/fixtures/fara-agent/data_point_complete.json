@@ -1,0 +1,10 @@
+{
+  "solver_log": {
+    "status": "complete",
+    "rounds": 3,
+    "model": "fake-model",
+    "outcome": {
+      "answer": "The price is $42.00."
+    }
+  }
+}

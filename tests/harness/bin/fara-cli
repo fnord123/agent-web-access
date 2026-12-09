@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Local stand-in for the Fara browser agent CLI.
+
+It accepts the real argv (--task/--start_page/--output_folder/--base_url/--api_key/--model/
+--max_rounds/--headful), replays the fixture named by FARA_FIXTURE, and materializes the
+output tree the real CLI writes: data_point.json, solver_log/events.jsonl, and - when
+FARA_DUMP_MARKDOWN is set - the landed page markdown plus its .url sidecar.
+"""
+
+import os
+import sys
+import time
+from pathlib import Path
+
+TESTS = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(TESTS))
+
+from fixtures.catalog import PROCESS_SCENARIOS, fixture_text  # noqa: E402
+
+
+def _arg(name: str) -> str | None:
+    argv = sys.argv[1:]
+    for i, item in enumerate(argv):
+        if item == name and i + 1 < len(argv):
+            return argv[i + 1]
+        if item.startswith(name + "="):
+            return item.split("=", 1)[1]
+    return None
+
+
+variant = os.environ.get("FARA_FIXTURE", "success")
+try:
+    spec = PROCESS_SCENARIOS["fara"][variant]
+except KeyError:
+    sys.stderr.write("fara-cli fake: unknown variant %r\n" % variant)
+    sys.exit(2)
+
+if spec.hang:
+    time.sleep(spec.hang)
+
+if spec.stdout:
+    sys.stdout.write(fixture_text(spec.stdout))
+    sys.stdout.flush()
+
+if spec.writes:
+    folder = _arg("--output_folder")
+    if not folder:
+        sys.stderr.write("fara-cli: --output_folder is required\n")
+        sys.exit(2)
+    out = Path(folder)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "data_point.json").write_text(fixture_text(spec.data_point), encoding="utf-8")
+    if spec.events:
+        (out / "solver_log").mkdir(exist_ok=True)
+        (out / "solver_log" / "events.jsonl").write_text(
+            fixture_text(spec.events), encoding="utf-8")
+    dump = os.environ.get("FARA_DUMP_MARKDOWN")
+    if dump and spec.markdown:
+        md = Path(dump)
+        md.write_text(fixture_text(spec.markdown), encoding="utf-8")
+        Path(str(md) + ".url").write_text(spec.landed_url + "\n", encoding="utf-8")
+
+if spec.stderr:
+    sys.stderr.write(fixture_text(spec.stderr))
+    sys.stderr.flush()
+sys.exit(spec.exit_code)

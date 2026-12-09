@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Local stand-in for `ssh docker ... bladebro see content URL --json`.
+
+It ignores its argv (the real shim forwards a whole remote docker command line) and replays
+the fixture named by BLADE_BRO_FIXTURE from tests/fixtures/catalog.py. Exit code, stdout and
+stderr match the vendor's failure shapes, so a caller sees a CLI result, never a mock object.
+"""
+
+import os
+import sys
+import time
+from pathlib import Path
+
+TESTS = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(TESTS))
+
+from fixtures.catalog import PROCESS_SCENARIOS, fixture_path  # noqa: E402
+
+variant = os.environ.get("BLADE_BRO_FIXTURE", "success")
+try:
+    spec = PROCESS_SCENARIOS["bladebro"][variant]
+except KeyError:
+    sys.stderr.write("bladebro fake: unknown variant %r\n" % variant)
+    sys.exit(2)
+
+if spec.hang:
+    time.sleep(spec.hang)
+if spec.stdout:
+    sys.stdout.write(fixture_path(spec.stdout).read_text(encoding="utf-8"))
+    sys.stdout.flush()
+if spec.stderr:
+    sys.stderr.write(fixture_path(spec.stderr).read_text(encoding="utf-8"))
+    sys.stderr.flush()
+sys.exit(spec.exit_code)

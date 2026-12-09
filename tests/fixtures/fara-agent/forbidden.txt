@@ -1,0 +1,1 @@
+Error: BROWSE_BASE_URL returned HTTP 403 for https://example.com/product
