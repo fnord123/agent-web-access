@@ -11,14 +11,18 @@ fetcher, the fetcher imports this module, so constructing the default set at
 import time would close that cycle.
 """
 
-from dataclasses import dataclass
+from __future__ import annotations
 
-from interfaces.protocols import (
-    BladebroBackend,
-    ExtractBackend,
-    RenderBackend,
-    SearchBackend,
-)
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:                       # type-only: the image ships no interfaces package
+    from interfaces.protocols import (
+        BladebroBackend,
+        ExtractBackend,
+        RenderBackend,
+        SearchBackend,
+    )
 
 
 @dataclass(frozen=True)

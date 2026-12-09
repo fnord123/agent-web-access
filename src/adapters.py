@@ -12,11 +12,15 @@ the modules are laid flat in the image (``/opt/webaccess``), where ``__package__
 is empty.
 """
 
+from __future__ import annotations
+
 import json
 import urllib.parse
 import urllib.request
+from typing import TYPE_CHECKING
 
-from interfaces.protocols import Document
+if TYPE_CHECKING:                       # type-only: the image ships no interfaces package
+    from interfaces.protocols import Document
 
 if __package__:
     from web_access import handlers, rxfetch

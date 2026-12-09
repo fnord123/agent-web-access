@@ -7,7 +7,7 @@ interfaces
 *.pyc
 .env
 config.env
-src/web_access/config.env
+src/config.env
 fara
 docker-client
 *.tar

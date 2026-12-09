@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [tool.setuptools]
-package-dir = {"web_access" = "src/web_access", "interfaces" = "interfaces"}
+package-dir = {"web_access" = "src", "interfaces" = "interfaces"}
 packages = ["web_access", "interfaces"]
 
 [tool.setuptools.package-data]

@@ -34,7 +34,10 @@ import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import handlers                                              # noqa: E402
+if __package__:
+    from web_access import handlers                          # noqa: E402
+else:                                                        # flat copy in the image
+    import handlers                                          # noqa: E402
 
 PORT = int(os.environ.get("WEBACCESS_PORT") or 8910)
 # A verb request carries a URL, a query, or a task — never a document. 1 MiB

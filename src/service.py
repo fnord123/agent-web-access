@@ -40,9 +40,12 @@ os.environ.setdefault("BROWSE_NO_BROWSERBASE", "true")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import threading                                           # noqa: E402
-import handlers                                            # noqa: E402
-import app                                                 # noqa: E402
-import mcp_server                                          # noqa: E402
+if __package__:
+    from web_access import app, handlers, mcp_server        # noqa: E402
+else:                                                      # flat copy in the image
+    import app                                             # noqa: E402
+    import handlers                                        # noqa: E402
+    import mcp_server                                      # noqa: E402
 
 
 def _repoint_state():
