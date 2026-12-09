@@ -1,0 +1,14 @@
+.git
+.github
+tests
+docs
+interfaces
+**/__pycache__
+*.pyc
+.env
+config.env
+src/web_access/config.env
+fara
+docker-client
+*.tar
+*.tgz
