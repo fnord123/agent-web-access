@@ -27,7 +27,10 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import app                                                 # noqa: E402
+if __package__:
+    from web_access import app                               # noqa: E402
+else:                                                        # flat copy in the image
+    import app                                               # noqa: E402
 
 MCP_PORT = int(os.environ.get("WEBACCESS_MCP_PORT") or 8911)
 # SSE keepalive cadence for the streamed `do` response (see _stream_reply):

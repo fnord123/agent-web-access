@@ -26,11 +26,14 @@ import os
 import subprocess
 import sys
 import time
-import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import rxfetch                                                # noqa: E402
+if __package__:
+    from web_access import factory, rxfetch                   # noqa: E402
+else:                                                          # flat copy in the image
+    import factory                                             # noqa: E402
+    import rxfetch                                             # noqa: E402
 
 # The 200-character floor STAYS. Lowering it to read short pages was tried and immediately
 # reported a 141-character Thorne JavaScript shell as ok=True - trading a harmless false
@@ -146,15 +149,10 @@ def _emit_search_event(query, scope, outcome, count, ms):
 def _ask(query, selector, timeout):
     """One search against a given engine/category selector. Returns the parsed body.
 
-    Through the same per-host gate as every fetch: the search engine is a website too, and a
-    burst of queries is exactly the shape of traffic that gets a client suspended.
+    Delegates to the active SearchBackend (factory.py): the engine is a website
+    too, and the adapter walks the same per-host gate as every fetch.
     """
-    params = dict({"q": query, "format": "json"}, **selector)
-    url = "%s/search?%s" % (SEARXNG_URL, urllib.parse.urlencode(params))
-    req = urllib.request.Request(url, headers={"User-Agent": rxfetch.UA})
-    with rxfetch.host_gate(rxfetch._host_of(SEARXNG_URL)):
-        with urllib.request.urlopen(req, timeout=timeout) as fh:
-            return json.loads(fh.read().decode("utf-8", "replace"))
+    return factory.get_backends().search.search(query, selector, timeout)
 
 
 def run_search_impl(query, scope, timeout):

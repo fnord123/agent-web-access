@@ -2,6 +2,8 @@
 __pycache__/
 *.pyc
 *.pyo
+*.egg-info/
+build/
 .venv/
 .pytest_cache/
 .mypy_cache/
@@ -10,7 +12,7 @@ __pycache__/
 # Secrets and local runtime
 .env
 config.env
-src/web_access/config.env
+src/config.env
 deploy/searxng/config/settings.yml.*.bak
 
 # Build-time assets fetched by the Dockerfile
