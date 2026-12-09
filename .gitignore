@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets and local runtime
+.env
+config.env
+src/web_access/config.env
+deploy/searxng/config/settings.yml.*.bak
+
+# Build-time assets fetched by the Dockerfile
+fara/
+docker-client/
+*.tar
+*.tgz
+
+# Editor / OS
+.DS_Store
