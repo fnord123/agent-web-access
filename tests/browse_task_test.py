@@ -19,9 +19,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-HAS_XVFB = shutil.which("xvfb-run") is not None
+import web_access
+import web_access.browse_task as browse_task
 
-SCRIPT = str(Path(__file__).resolve().parents[1] / "src" / "web_access" / "browse_task.py")
+_PKG_FILE = os.path.abspath(web_access.__file__ or "")
+if os.path.dirname(_PKG_FILE).rstrip(os.sep).endswith(os.path.join("src", "web_access")):
+    raise SystemExit("web_access resolved to %s; install the project (pip install .) and re-run"
+                     % _PKG_FILE)
+
+# Run the INSTALLED wrapper, not a checkout path. The installed package is what CI ships.
+SCRIPT = str(Path(browse_task.__file__).resolve())
 
 # A fake fara-cli: records the task/stdin it received, then writes a
 # data_point.json whose status/answer are driven by env vars the test sets.
@@ -62,6 +69,18 @@ class BrowseTaskTest(unittest.TestCase):
         cli.write_text(FAKE_CLI)
         cli.chmod(cli.stat().st_mode | stat.S_IEXEC | stat.S_IRWXU)
         (binp / "python").write_text("#!/bin/sh\n")   # stub; probe uses BROWSE_PROBE_MAP hook
+        # A fake xvfb-run: the wrapper only needs a display server to EXIST to choose headful
+        # mode; the fake fara-cli never opens a window. This keeps the browser-contract suite
+        # hermetic instead of depending on the host having the xvfb package installed.
+        cls.bin = cls.tmp / "bin"
+        cls.bin.mkdir()
+        xvfb = cls.bin / "xvfb-run"
+        xvfb.write_text(os.linesep.join([
+            "#!/bin/sh",
+            'if [ "$1" = "-a" ]; then shift; fi',
+            'exec "$@"',
+            ""]))
+        xvfb.chmod(0o755)
         cls.record = cls.tmp / "record.json"
         cls.config = cls.tmp / "config.env"
         cls.config.write_text(
@@ -71,6 +90,7 @@ class BrowseTaskTest(unittest.TestCase):
             "BROWSE_API_KEY=k\n")
         cls.log = cls.tmp / "browse.log"
         cls.base_env = {**os.environ,
+                        "PATH": str(cls.bin) + os.pathsep + os.environ.get("PATH", ""),
                         "BROWSE_TASK_CONFIG": str(cls.config),
                         "BROWSE_TASK_LOG": str(cls.log),
                         "BROWSE_HEADFUL": "false",   # run the fake CLI directly, no xvfb
@@ -166,7 +186,6 @@ class BrowseTaskTest(unittest.TestCase):
         rec = json.loads(self.__class__.record.read_text())
         self.assertEqual(rec["max_rounds"], "100")       # David 2026-09-27: 100 default
 
-    @unittest.skipUnless(HAS_XVFB, "xvfb-run not available")
     def test_headful_mode_wraps_with_xvfb(self):
         rc, d = self.run_cmd("--task", "x", FAKE_STATUS="complete", BROWSE_HEADFUL="auto")
         self.assertEqual(rc, 0)
@@ -185,7 +204,6 @@ class BrowseTaskTest(unittest.TestCase):
         rec = json.loads(self.__class__.record.read_text())
         self.assertFalse(rec["headful"])
 
-    @unittest.skipUnless(HAS_XVFB, "xvfb-run not available")
     def test_policy_amazon_headful(self):
         rc, d = self.run_cmd("--task", "x", "--start-url", "https://www.amazon.com/s?k=lg",
                              BROWSE_HEADFUL="", FAKE_STATUS="complete")

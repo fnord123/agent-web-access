@@ -13,14 +13,34 @@ import os
 import sys
 import tempfile
 
+# The suite tests what CI ships: the INSTALLED web_access package. Nothing here adds src/ to
+# sys.path, so a checkout-only run fails loudly instead of silently testing an uninstalled tree.
+import web_access                                              # noqa: E402
+import web_access.rxfetch as rxfetch                           # noqa: E402
+sys.modules.setdefault("rxfetch", rxfetch)
+
+_PKG_FILE = os.path.abspath(web_access.__file__ or "")
+_SRC = os.path.join("src", "web_access")
+if os.path.dirname(_PKG_FILE).rstrip(os.sep).endswith(_SRC):
+    raise SystemExit("web_access resolved to %s; install the project (pip install .) and re-run"
+                     % _PKG_FILE)
+
+# The package's modules still import their flat siblings by bare name (import handlers, import
+# app). Register each installed module under its bare name BEFORE the next import walks that
+# chain, so every sibling gets the SAME instance, rather than a second copy loaded through an
+# implicit sys.path entry.
+import web_access.handlers as handlers                          # noqa: E402
+sys.modules.setdefault("handlers", handlers)
+import web_access.app as app                                    # noqa: E402
+sys.modules.setdefault("app", app)
+import web_access.mcp_server as mcp_server                      # noqa: E402
+sys.modules.setdefault("mcp_server", mcp_server)
+
 # Fixture fetches (tier.example, wall.example, …) go through rxfetch.fetch, which emits a metrics
 # event. Off by default here so the suite does not pollute the real fetch/search dashboard; the one
 # test that verifies emission re-enables it locally against a temp events file.
 os.environ["RX_METRICS"] = "0"
 
-_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(_ROOT, "src", "web_access"))
-import rxfetch                                                  # noqa: E402
 _RX_FILE = os.path.abspath(rxfetch.__file__ or "")             # noqa: E402
 # Unit tests exercise the ladder LOGIC with the render tier (_firecrawl_attempt) stubbed; they must
 # never actually docker-run bladebro (tier 5) or spend browserbase (tier 6). Disable those rungs.
