@@ -49,6 +49,11 @@ import time
 import urllib.error
 import urllib.request
 
+if __package__:
+    from web_access import factory
+else:                                        # flat copy in the image
+    import factory
+
 # ONE text cache, for every caller (2026-08-10). The cache is this skill's own concern: a caller
 # asks for a page and trusts what comes back — a cached answer and a live answer are the same
 # answer, and re-fetching a page the cache holds proves nothing. Per-corpus cache directories
@@ -1061,7 +1066,7 @@ def fetch_bytes(url, timeout=45, use_cache=True, allow_render=True):
 
     res, _retry = _bytes_attempt(url, timeout)
     if not res.ok and allow_render and res.outcome == "unreadable":
-        rendered, _r2 = _render_bytes_attempt(url, timeout)
+        rendered, _r2 = factory.get_backends().render.render_bytes(url, timeout)
         if rendered.ok:
             res = rendered
     if res.ok:
@@ -1372,11 +1377,11 @@ def _fetch_impl(url, timeout=45, use_cache=True, allow_browser=False):
             _note("mirror", "JS challenge wall — rendering the mirror copy, not the canonical url")
         # Tier 4: Firecrawl (self-hosted JS render -> full markdown), replacing the retired
         # headless/headful local render (_browser_attempt, kept below for reference/rollback).
-        res = _render_guard(_firecrawl_attempt(render_target, timeout))
+        res = _render_guard(factory.get_backends().extract.extract(render_target, timeout))
         _note("firecrawl", "%s: %s" % (res.outcome, res.detail), chars=len(res.text or ""))
         # Tier 5: bladebro stealth render — only if Firecrawl was blocked. The last FREE rung.
         if not res.ok:
-            b = _render_guard(_bladebro_attempt(render_target, timeout))
+            b = _render_guard(factory.get_backends().bladebro.render(render_target, timeout))
             _note("bladebro", "%s: %s" % (b.outcome, b.detail), chars=len(b.text or ""))
             if b.ok:
                 res = b

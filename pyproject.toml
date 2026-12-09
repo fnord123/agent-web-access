@@ -15,8 +15,8 @@ dependencies = [
 ]
 
 [tool.setuptools]
-package-dir = {"" = "src"}
-packages = ["web_access"]
+package-dir = {"web_access" = "src/web_access", "interfaces" = "interfaces"}
+packages = ["web_access", "interfaces"]
 
 [tool.setuptools.package-data]
 web_access = ["service.yaml", "config.env.example"]
