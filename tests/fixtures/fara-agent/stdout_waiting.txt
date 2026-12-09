@@ -1,0 +1,3 @@
+Fara round 1: opened https://example.com/product
+Fara round 2: the page asks which variant to show
+Fara asks: Which size do you want, the 30 cm or the 45 cm one?

@@ -1,0 +1,4 @@
+{"type": "action", "round": 1, "action": "goto", "args": {"url": "https://example.com/product"}}
+{"type": "think", "round": 1, "text": "the page is loading"}
+{"type": "action", "round": 2, "action": "click", "args": {"selector": "#consent-accept"}}
+{"type": "action", "round": 3, "action": "read", "args": {}}

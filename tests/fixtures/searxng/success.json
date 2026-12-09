@@ -1,0 +1,45 @@
+{
+  "query": "linux io_uring security",
+  "number_of_results": 3,
+  "results": [
+    {
+      "url": "https://lwn.net/Articles/923145/",
+      "title": "io_uring: a year of hardening the submission path",
+      "content": "A review of the validation work that landed around the io_uring submission and completion rings over the past year, including the personality and file-table checks.",
+      "engine": "brave",
+      "engines": ["brave"],
+      "score": 1.0,
+      "category": "general",
+      "positions": [1],
+      "pretty_url": "https://lwn.net/Articles/923145/",
+      "publishedDate": "2026-10-14T00:00:00"
+    },
+    {
+      "url": "https://www.kernel.org/doc/html/latest/io_uring/io_uring.html",
+      "title": "io_uring documentation - kernel.org",
+      "content": "The upstream reference for the io_uring interface: ring layout, submission queue entries, completion events and the flags that gate each opcode.",
+      "engine": "duckduckgo",
+      "engines": ["duckduckgo"],
+      "score": 0.93,
+      "category": "general",
+      "positions": [2],
+      "pretty_url": "https://www.kernel.org/doc/html/latest/io_uring/io_uring.html"
+    },
+    {
+      "url": "https://github.com/axboe/liburing",
+      "title": "axboe/liburing: userspace library for io_uring",
+      "content": "The userspace side of the interface, with examples for submission queue preparation and a set of regression tests that mirror the kernel's own validation suite.",
+      "engine": "github",
+      "engines": ["github"],
+      "score": 0.81,
+      "category": "it",
+      "positions": [3],
+      "pretty_url": "https://github.com/axboe/liburing"
+    }
+  ],
+  "answers": [],
+  "corrections": [],
+  "infoboxes": [],
+  "suggestions": [],
+  "unresponsive_engines": []
+}
